@@ -1,0 +1,34 @@
+{% extends "tienda/base.html" %}
+{% block title %}Pedido registrado · Notebook Center{% endblock %}
+
+{% block contenido %}
+<section class="exito">
+  <h1>Pedido {{ pedido.numero }} registrado</h1>
+  <p>Las siguientes unidades quedaron reservadas a tu nombre. El pedido está
+     <strong>{{ pedido.get_estado_display|lower }}</strong>.</p>
+
+  <dl class="ficha__datos">
+    <div><dt>Pedido</dt><dd>{{ pedido.numero }}</dd></div>
+    <div><dt>Estado</dt><dd>{{ pedido.get_estado_display }}</dd></div>
+    <div><dt>Dirección de envío</dt><dd>{{ pedido.direccion_envio }}</dd></div>
+  </dl>
+
+  <ul class="lista-resumen">
+    {% for reserva in pedido.reservas.all %}
+      <li>
+        <span>
+          Reserva #{{ reserva.pk }} · {{ reserva.cantidad }} × {{ reserva.producto.nombre }}
+          <small class="sku">{{ reserva.producto.sku }}</small>
+        </span>
+        <strong>Vence {{ reserva.expira_en|date:"d/m/Y H:i" }}</strong>
+      </li>
+    {% endfor %}
+  </ul>
+
+  <p class="nota">Para completar la compra, acércate a la tienda o coordina el pago con el área
+     de ventas. Si el plazo de {{ ttl_minutos }} minutos vence, las reservas se liberan y el stock
+     vuelve a estar disponible.</p>
+
+  <a class="boton" href="{% url 'tienda:catalogo' %}">Volver al catálogo</a>
+</section>
+{% endblock %}

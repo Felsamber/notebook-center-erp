@@ -1,0 +1,14 @@
+# Dependencias del ERP Notebook Center
+# Instalación: pip install -r requirements.txt
+
+# Framework web (LTS / versión estable de la serie 6.x)
+Django>=6.0,<7.0
+
+# Driver oficial de PostgreSQL 3.x (requerido por AGENTS.md)
+psycopg[binary]>=3.2,<4.0
+
+# Carga de variables de entorno desde el archivo .env
+python-dotenv>=1.0,<2.0
+
+# Servidor WSGI para el despliegue en Linux (Nginx + Gunicorn)
+gunicorn>=23.0; sys_platform != "win32"

@@ -1,0 +1,63 @@
+{% extends "tienda/base.html" %}
+{% block title %}Catálogo · Notebook Center{% endblock %}
+
+{% block contenido %}
+<section class="portada">
+  <h1>Catálogo de equipos</h1>
+  <p>Productos publicados y disponibles. El stock se reserva al confirmar el pedido.</p>
+
+  <form class="buscador" method="get" action="{% url 'tienda:catalogo' %}">
+    <input type="search" name="q" value="{{ busqueda }}" placeholder="Buscar por nombre…" aria-label="Buscar productos">
+    {% if categoria_id %}<input type="hidden" name="categoria" value="{{ categoria_id }}">{% endif %}
+    <button type="submit">Buscar</button>
+  </form>
+
+  <div class="categorias">
+    <a class="chip {% if not categoria_id %}chip--activo{% endif %}" href="{% url 'tienda:catalogo' %}{% if busqueda %}?q={{ busqueda|urlencode }}{% endif %}">Todas</a>
+    {% for categoria in categorias %}
+      <a class="chip {% if categoria_id == categoria.id %}chip--activo{% endif %}"
+         href="{% url 'tienda:catalogo' %}?categoria={{ categoria.id }}{% if busqueda %}&q={{ busqueda|urlencode }}{% endif %}">
+        {{ categoria.nombre }}
+      </a>
+    {% endfor %}
+  </div>
+</section>
+
+{% if productos %}
+  <section class="grilla">
+    {% for producto in productos %}
+      <article class="tarjeta">
+        <div class="tarjeta__cabecera">
+          <span class="etiqueta">{{ producto.categoria.nombre }}</span>
+          {% if producto.disponibles > 0 %}
+            <span class="stock stock--ok">{{ producto.disponibles }} disponible(s)</span>
+          {% else %}
+            <span class="stock stock--agotado">Agotado</span>
+          {% endif %}
+        </div>
+        <h2 class="tarjeta__titulo">
+          <a href="{% url 'tienda:detalle' producto.id %}">{{ producto.nombre }}</a>
+        </h2>
+        {% if producto.marca %}
+          <p class="tarjeta__marca">{{ producto.marca.nombre }}</p>
+        {% endif %}
+        <p class="tarjeta__descripcion">{{ producto.descripcion|default:"Equipo disponible en tienda."|truncatechars:110 }}</p>
+        <p class="precio">Bs {{ producto.precio_venta }}</p>
+
+        {% if producto.disponibles > 0 %}
+          <form class="agregar" method="post" action="{% url 'tienda:agregar' producto.id %}">
+            {% csrf_token %}
+            <label class="sr-only" for="cantidad-{{ producto.id }}">Cantidad</label>
+            <input id="cantidad-{{ producto.id }}" type="number" name="cantidad" value="1" min="1" max="{{ producto.disponibles }}">
+            <button type="submit">Agregar al carrito</button>
+          </form>
+        {% else %}
+          <button class="boton boton--deshabilitado" disabled>Sin stock</button>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </section>
+{% else %}
+  <p class="vacio">No hay productos publicados que coincidan con la búsqueda.</p>
+{% endif %}
+{% endblock %}

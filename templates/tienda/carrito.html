@@ -1,0 +1,66 @@
+{% extends "tienda/base.html" %}
+{% block title %}Carrito · Notebook Center{% endblock %}
+
+{% block contenido %}
+<h1>Tu carrito</h1>
+
+{% if lineas %}
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Precio</th>
+          <th>Cantidad</th>
+          <th>Subtotal</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for linea in lineas %}
+          <tr>
+            <td>
+              <a href="{% url 'tienda:detalle' linea.producto.id %}">{{ linea.producto.nombre }}</a>
+              <span class="sku">{{ linea.producto.sku }}</span>
+              {% if linea.cantidad > linea.disponible %}
+                <span class="aviso aviso--linea">Solo quedan {{ linea.disponible }} unidad(es).</span>
+              {% endif %}
+            </td>
+            <td>Bs {{ linea.producto.precio_venta }}</td>
+            <td>
+              <form class="cantidad-form" method="post" action="{% url 'tienda:actualizar' %}">
+                {% csrf_token %}
+                <input type="hidden" name="producto_id" value="{{ linea.producto.id }}">
+                <input type="number" name="cantidad" value="{{ linea.cantidad }}" min="0" max="99" aria-label="Cantidad de {{ linea.producto.nombre }}">
+                <button type="submit" class="boton-secundario">Actualizar</button>
+              </form>
+            </td>
+            <td>Bs {{ linea.subtotal }}</td>
+            <td>
+              <form method="post" action="{% url 'tienda:eliminar' linea.producto.id %}">
+                {% csrf_token %}
+                <button type="submit" class="boton-texto">Quitar</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <th colspan="3">Total</th>
+          <th colspan="2">Bs {{ total }}</th>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="acciones">
+    <a class="boton-secundario" href="{% url 'tienda:catalogo' %}">Seguir comprando</a>
+    <a class="boton" href="{% url 'tienda:checkout' %}">Confirmar pedido</a>
+  </div>
+  <p class="nota">Al confirmar el pedido, las unidades se retienen por {{ ttl_minutos }} minutos hasta que ventas verifique el pago.</p>
+{% else %}
+  <p class="vacio">Tu carrito está vacío.</p>
+  <a class="boton" href="{% url 'tienda:catalogo' %}">Ver catálogo</a>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "tienda/base.html" %}
+{% block title %}{{ producto.nombre }} · Notebook Center{% endblock %}
+
+{% block contenido %}
+<p class="migas"><a href="{% url 'tienda:catalogo' %}">← Volver al catálogo</a></p>
+
+<article class="ficha">
+  <div class="ficha__info">
+    <span class="etiqueta">{{ producto.categoria.nombre }}</span>
+    <h1>{{ producto.nombre }}</h1>
+    {% if producto.marca %}<p class="ficha__marca">Marca: {{ producto.marca.nombre }}</p>{% endif %}
+    <p class="ficha__descripcion">{{ producto.descripcion|default:"Sin descripción adicional." }}</p>
+
+    <dl class="ficha__datos">
+      <div><dt>SKU</dt><dd>{{ producto.sku }}</dd></div>
+      <div><dt>Tipo</dt><dd>{% if producto.es_serializado %}Equipo serializado{% else %}Accesorio{% endif %}</dd></div>
+      <div><dt>Disponibilidad</dt><dd>{{ producto.disponibles }} unidad(es)</dd></div>
+    </dl>
+  </div>
+
+  <aside class="ficha__compra">
+    <p class="precio precio--grande">Bs {{ producto.precio_venta }}</p>
+    {% if producto.disponibles > 0 %}
+      <form class="agregar" method="post" action="{% url 'tienda:agregar' producto.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="siguiente" value="{% url 'tienda:carrito' %}">
+        <label for="cantidad">Cantidad</label>
+        <input id="cantidad" type="number" name="cantidad" value="1" min="1" max="{{ producto.disponibles }}">
+        <button type="submit">Agregar al carrito</button>
+      </form>
+    {% else %}
+      <p class="aviso">Este producto se encuentra agotado.</p>
+      <button class="boton boton--deshabilitado" disabled>Sin stock</button>
+    {% endif %}
+  </aside>
+</article>
+{% endblock %}

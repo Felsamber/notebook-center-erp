@@ -1,0 +1,82 @@
+{% extends "base_erp.html" %}
+
+{% block title %}Ingresar · Notebook Center ERP{% endblock %}
+{% block layout %}
+<main class="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
+  <section class="w-full max-w-md">
+    <div class="mb-8 text-center">
+      <span class="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-slate-900 text-lg font-bold text-white shadow-sm">NC</span>
+      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-blue-700">Notebook Center</p>
+      <h1 class="mt-2 text-2xl font-semibold tracking-tight text-slate-900">Acceso al sistema</h1>
+      <p class="mt-2 text-sm text-slate-500">Ingresa tus credenciales para continuar.</p>
+    </div>
+
+    <div class="rounded-xl border border-slate-200 bg-white p-6 shadow-md sm:p-8">
+      {% if form.errors %}
+        <div role="alert" class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+          <p class="font-semibold">No se pudo iniciar sesión.</p>
+          <ul class="mt-1 list-inside list-disc space-y-1">
+            {% for field, errors in form.errors.items %}
+              {% for error in errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      {% if next and user.is_authenticated %}
+        <div role="status" class="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Tu cuenta no tiene acceso a esa sección. Inicia sesión con un usuario autorizado.
+        </div>
+      {% endif %}
+
+      <form method="post" action="{{ app_path|default:request.path }}" class="space-y-5">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+        <div>
+          <label for="{{ form.username.id_for_label }}" class="mb-1.5 block text-sm font-medium text-slate-700">
+            Usuario
+          </label>
+          <input
+            type="text"
+            name="{{ form.username.html_name }}"
+            id="{{ form.username.id_for_label }}"
+            value="{{ form.username.value|default_if_none:'' }}"
+            autocomplete="username"
+            required
+            autofocus
+            class="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+          >
+        </div>
+
+        <div>
+          <label for="{{ form.password.id_for_label }}" class="mb-1.5 block text-sm font-medium text-slate-700">
+            Contraseña
+          </label>
+          <input
+            type="password"
+            name="{{ form.password.html_name }}"
+            id="{{ form.password.id_for_label }}"
+            autocomplete="current-password"
+            required
+            class="block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+          >
+        </div>
+
+        <button
+          type="submit"
+          class="w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200"
+        >
+          Iniciar sesión
+        </button>
+      </form>
+    </div>
+
+    <p class="mt-6 text-center text-xs text-slate-400">
+      Acceso interno · Las operaciones se registran para auditoría.
+    </p>
+  </section>
+</main>
+{% endblock %}

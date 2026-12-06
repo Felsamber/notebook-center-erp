@@ -1,0 +1,174 @@
+{% load static %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}Notebook Center · ERP{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+  <style>[x-cloak] { display: none !important; }</style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 antialiased">
+{% block layout %}
+  <div
+    x-data="{ expanded: true, mobileOpen: false }"
+    @keydown.escape.window="mobileOpen = false"
+    class="min-h-screen"
+  >
+    <div
+      x-cloak
+      x-show="mobileOpen"
+      x-transition.opacity
+      @click="mobileOpen = false"
+      class="fixed inset-0 z-30 bg-slate-950/50 lg:hidden"
+      aria-hidden="true"
+    ></div>
+
+    <aside
+      class="fixed inset-y-0 left-0 z-40 flex w-64 flex-col bg-slate-900 text-slate-100 shadow-xl transition-[width,transform] duration-300 ease-in-out"
+      :class="{
+        'w-64': expanded,
+        'w-20': !expanded,
+        '-translate-x-full lg:translate-x-0': !mobileOpen,
+        'translate-x-0': mobileOpen
+      }"
+      aria-label="Navegación principal"
+    >
+      <div class="flex h-16 shrink-0 items-center gap-3 border-b border-white/10 px-5">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-blue-500 font-bold text-white">NC</span>
+        <span x-show="expanded" x-transition.opacity class="truncate text-sm font-semibold tracking-wide">
+          Notebook Center
+        </span>
+      </div>
+
+      <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-5">
+        <p x-show="expanded" class="mb-3 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+          Gestión
+        </p>
+
+        <a
+          href="/admin/inventario/producto/"
+          title="Inventario"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+        >
+          <span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-slate-800 text-xs font-bold text-blue-300">IN</span>
+          <span x-show="expanded" x-transition.opacity>Inventario</span>
+        </a>
+        <a
+          href="/admin/facturacion/factura/"
+          title="Ventas"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+        >
+          <span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-slate-800 text-xs font-bold text-blue-300">VE</span>
+          <span x-show="expanded" x-transition.opacity>Ventas</span>
+        </a>
+        <a
+          href="/admin/compras/ordencompra/"
+          title="Compras"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+        >
+          <span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-slate-800 text-xs font-bold text-blue-300">CO</span>
+          <span x-show="expanded" x-transition.opacity>Compras</span>
+        </a>
+        <a
+          href="/admin/servicio_tecnico/ordenservicio/"
+          title="Taller técnico"
+          class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+        >
+          <span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-slate-800 text-xs font-bold text-blue-300">TA</span>
+          <span x-show="expanded" x-transition.opacity>Taller</span>
+        </a>
+
+        {% if user.is_superuser or user.rol == "PROPIETARIO" or user.rol == "ADMIN" %}
+          <a
+            href="{% url 'reporteria:tablero_gestion' %}"
+            title="Reportería"
+            class="group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 transition-colors hover:bg-slate-800 hover:text-white"
+          >
+            <span class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-slate-800 text-xs font-bold text-blue-300">RE</span>
+            <span x-show="expanded" x-transition.opacity>Reportería</span>
+          </a>
+        {% endif %}
+      </nav>
+
+      <div class="border-t border-white/10 p-3">
+        <button
+          type="button"
+          @click="expanded = !expanded"
+          class="hidden w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-slate-300 transition-colors hover:bg-slate-800 hover:text-white lg:flex"
+          :aria-expanded="expanded.toString()"
+          aria-label="Contraer o expandir menú lateral"
+        >
+          <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+          <span x-show="expanded" x-transition.opacity>Contraer menú</span>
+        </button>
+        <p x-show="expanded" class="mt-2 px-3 pb-1 text-xs text-slate-500">ERP · Notebook Center</p>
+      </div>
+    </aside>
+
+    <main class="min-h-screen transition-[padding] duration-300 ease-in-out" :class="expanded ? 'lg:pl-64' : 'lg:pl-20'">
+      <header class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 shadow-sm backdrop-blur sm:px-6 lg:px-8">
+        <div class="flex min-w-0 items-center gap-3">
+          <button
+            type="button"
+            @click="mobileOpen = true"
+            class="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 lg:hidden"
+            aria-label="Abrir menú de navegación"
+          >
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+          <a href="/admin/" class="truncate text-sm font-semibold text-slate-700 sm:text-base">
+            {% block page_heading %}Panel de gestión{% endblock %}
+          </a>
+        </div>
+
+        <div class="ml-4 flex shrink-0 items-center gap-3">
+          {% if user.is_authenticated %}
+            <div class="hidden text-right sm:block">
+              <p class="max-w-48 truncate text-sm font-medium text-slate-800">
+                {{ user.get_short_name|default:user.username }}
+              </p>
+              <p class="text-xs text-slate-500">{{ user.get_rol_display|default:"Usuario" }}</p>
+            </div>
+            <span class="grid h-9 w-9 place-items-center rounded-full bg-blue-100 text-sm font-semibold text-blue-700">
+              {{ user.get_short_name|default:user.username|slice:":1"|upper }}
+            </span>
+            <form method="post" action="{% url 'admin:logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900">
+                Salir
+              </button>
+            </form>
+          {% else %}
+            <a href="{% url 'admin:login' %}" class="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700">
+              Ingresar
+            </a>
+          {% endif %}
+        </div>
+      </header>
+
+      <section class="mx-auto w-full max-w-screen-2xl p-4 sm:p-6 lg:p-8">
+        {% if messages %}
+          <div class="mb-6 space-y-2" aria-live="polite">
+            {% for message in messages %}
+              <div class="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm">
+                {{ message }}
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+      </section>
+    </main>
+  </div>
+{% endblock %}
+</body>
+</html>

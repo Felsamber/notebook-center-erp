@@ -1,0 +1,42 @@
+{% extends "tienda/base.html" %}
+{% block title %}Confirmar pedido · Notebook Center{% endblock %}
+
+{% block contenido %}
+<h1>Confirmar pedido</h1>
+
+<div class="checkout">
+  <section class="checkout__resumen">
+    <h2>Resumen</h2>
+    <ul class="lista-resumen">
+      {% for linea in lineas %}
+        <li>
+          <span>{{ linea.cantidad }} × {{ linea.producto.nombre }}</span>
+          <strong>Bs {{ linea.subtotal }}</strong>
+        </li>
+      {% endfor %}
+    </ul>
+    <p class="total">Total: <strong>Bs {{ total }}</strong></p>
+  </section>
+
+  <section class="checkout__confirmacion">
+    <h2>Datos de entrega</h2>
+    <form method="post" action="{% url 'tienda:confirmar' %}">
+      {% csrf_token %}
+      <div class="campo">
+        <label for="direccion_envio">Dirección de envío</label>
+        <textarea id="direccion_envio" name="direccion_envio" rows="3" required
+                  placeholder="Calle, número, zona, ciudad y referencia">{{ direccion_envio }}</textarea>
+      </div>
+
+      <h2>Condiciones</h2>
+      <p>Al confirmar, el sistema retiene las unidades durante <strong>{{ ttl_minutos }} minutos</strong>.
+         El pedido queda <strong>pendiente de pago</strong> y no se emite factura hasta que ventas
+         verifique el cobro.</p>
+      <p>Si el plazo vence sin confirmación, las unidades se liberan automáticamente al inventario.</p>
+
+      <button class="boton" type="submit">Confirmar intención de compra</button>
+    </form>
+    <a class="boton-texto" href="{% url 'tienda:carrito' %}">Volver al carrito</a>
+  </section>
+</div>
+{% endblock %}
