@@ -1,0 +1,188 @@
+{% load static %}
+<!doctype html>
+<html
+  lang="es"
+  x-data="{ darkMode: localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches) }"
+  :class="{ 'dark': darkMode }"
+  x-init="$watch('darkMode', val => localStorage.setItem('theme', val ? 'dark' : 'light'))"
+>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f8fafc">
+  <title>{% block title %}Notebook Center · Tienda{% endblock %}</title>
+
+  <!-- CDN oficiales: Tailwind CSS Play CDN, HTMX y Alpine.js. -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>tailwind.config = { darkMode: "class" };</script>
+  <script defer src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.9/dist/cdn.min.js"></script>
+  <style>
+    [x-cloak] { display: none !important; }
+    .htmx-indicator { opacity: 0; transition: opacity 180ms ease-in; }
+    .htmx-request .htmx-indicator,
+    .htmx-request.htmx-indicator { opacity: 1; }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body class="min-h-screen bg-slate-50 text-slate-900 antialiased transition-colors duration-300 dark:bg-gradient-to-br dark:from-slate-950 dark:via-slate-900 dark:to-purple-950/40 dark:text-white">
+  <div class="min-h-screen">
+    <div class="border-b border-slate-200 bg-white text-slate-600 dark:border-white/10 dark:bg-slate-950/70 dark:text-slate-300">
+      <div class="container mx-auto flex min-h-9 items-center justify-between gap-4 px-4 text-xs sm:text-sm">
+        <p class="truncate">
+          {% if user.is_authenticated %}
+            ¡Hola, {{ user.get_short_name|default:user.username }}!
+          {% else %}
+            ¡Hola! <a class="font-medium text-blue-700 hover:underline dark:text-purple-300" href="{% url 'admin:login' %}?next={{ request.path|urlencode }}">Inicia sesión</a>
+          {% endif %}
+        </p>
+        <nav aria-label="Enlaces de usuario" class="flex shrink-0 items-center gap-4">
+          <a class="transition-colors hover:text-blue-700 dark:hover:text-purple-300"
+             href="{% if user.is_authenticated %}{% url 'admin:index' %}{% else %}{% url 'admin:login' %}?next={{ request.path|urlencode }}{% endif %}">
+            Mi Cuenta
+          </a>
+          <a class="transition-colors hover:text-blue-700 dark:hover:text-purple-300" href="#garantias">
+            Garantías
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-slate-950/80">
+      <div class="container mx-auto flex flex-wrap items-center gap-3 px-4 py-3 sm:gap-5">
+        <a href="{% url 'tienda:catalogo' %}" class="flex shrink-0 items-center gap-2.5" aria-label="Notebook Center, inicio de tienda">
+          <span class="grid h-10 w-10 place-items-center rounded-xl bg-blue-600 text-sm font-bold text-white shadow-sm shadow-blue-600/20 dark:bg-purple-600 dark:shadow-purple-500/20">NC</span>
+          <span class="text-base font-bold tracking-tight text-slate-900 dark:text-white sm:text-lg">
+            Notebook <span class="text-blue-700 dark:text-purple-300">Center</span>
+          </span>
+        </a>
+
+        <form
+          method="get"
+          action="{% url 'tienda:catalogo' %}"
+          role="search"
+          aria-label="Buscar productos"
+          class="order-3 flex w-full min-w-0 items-center rounded-full border border-slate-300 bg-white p-1 shadow-sm focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-100 dark:border-white/20 dark:bg-slate-900 dark:focus-within:border-purple-400 dark:focus-within:ring-purple-500/10 sm:order-none sm:mx-auto sm:max-w-3xl sm:flex-1"
+          {% if request.resolver_match.url_name == "catalogo" %}
+            hx-get="{% url 'tienda:catalogo' %}"
+            hx-trigger="input changed delay:350ms, change delay:120ms, submit"
+            hx-target="#catalogo-resultados"
+            hx-select="#catalogo-resultados"
+            hx-swap="outerHTML"
+            hx-push-url="true"
+            hx-indicator="#catalogo-buscando"
+          {% endif %}
+        >
+          <label for="busqueda-productos" class="sr-only">Buscar productos por nombre</label>
+          <input
+            id="busqueda-productos"
+            type="search"
+            name="q"
+            value="{{ busqueda|default:'' }}"
+            placeholder="Buscar equipos, marcas y accesorios..."
+            autocomplete="off"
+            class="min-w-0 flex-1 rounded-full bg-white px-4 py-2 text-sm text-slate-900 outline-none placeholder-slate-400 dark:bg-slate-900 dark:text-white dark:placeholder-slate-400 sm:text-base"
+          >
+          {% if request.resolver_match.url_name == "catalogo" and categorias %}
+            <label for="filtro-categoria" class="sr-only">Filtrar por categoría</label>
+            <select
+              id="filtro-categoria"
+              name="categoria"
+              class="hidden max-w-48 border-l border-slate-200 bg-transparent px-3 py-2 text-sm text-slate-600 outline-none dark:border-white/10 dark:text-slate-300 md:block"
+            >
+              <option value="">Todas las categorías</option>
+              {% for categoria in categorias %}
+                <option value="{{ categoria.id }}" {% if categoria_id == categoria.id %}selected{% endif %}>
+                  {{ categoria.nombre }}
+                </option>
+              {% endfor %}
+            </select>
+          {% endif %}
+          <button
+            type="submit"
+            aria-label="Buscar"
+            class="inline-flex shrink-0 items-center gap-2 rounded-full bg-purple-600 px-5 py-1.5 font-medium text-white shadow-md shadow-purple-500/20 transition-all hover:bg-purple-700 focus:outline-none focus:ring-4 focus:ring-purple-300 dark:focus:ring-purple-500/30"
+          >
+            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path stroke-linecap="round" d="m20 20-4-4"></path>
+            </svg>
+            <span class="hidden sm:inline">Buscar</span>
+          </button>
+        </form>
+
+        <div class="order-2 ml-auto flex shrink-0 items-center gap-2 sm:order-none sm:ml-0 sm:gap-3">
+          <span id="catalogo-buscando" class="htmx-indicator text-xs text-slate-500 dark:text-slate-400" role="status">
+            Buscando…
+          </span>
+          <a
+            href="{% url 'tienda:carrito' %}"
+            class="relative inline-flex h-10 items-center gap-2 rounded-full px-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:text-slate-100 dark:hover:bg-white/10"
+            aria-label="Carrito de compras{% if carrito_cantidad %}, {{ carrito_cantidad }} artículos{% endif %}"
+          >
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.1 10.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/>
+              <circle cx="10" cy="20" r="1.2"></circle>
+              <circle cx="18" cy="20" r="1.2"></circle>
+            </svg>
+            <span class="hidden lg:inline">Carrito</span>
+            {% if carrito_cantidad %}
+              <span class="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-purple-600 px-1 text-[10px] font-bold text-white">
+                {{ carrito_cantidad }}
+              </span>
+            {% endif %}
+          </a>
+
+          <button
+            type="button"
+            @click="darkMode = !darkMode"
+            :aria-pressed="darkMode.toString()"
+            :aria-label="darkMode ? 'Activar tema claro' : 'Activar tema oscuro'"
+            class="relative inline-flex h-9 w-[4.25rem] shrink-0 items-center rounded-full border border-slate-300 bg-slate-100 p-1 transition-colors duration-300 dark:border-white/20 dark:bg-slate-800"
+          >
+            <span class="grid h-7 w-7 place-items-center rounded-full bg-white text-amber-500 shadow transition-transform duration-300 dark:translate-x-8 dark:bg-slate-700 dark:text-purple-200">
+              <svg x-show="!darkMode" x-cloak class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+              </svg>
+              <svg x-show="darkMode" x-cloak class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5a8.6 8.6 0 1 0 12 12Z"></path>
+              </svg>
+            </span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    {% if messages %}
+      <div class="container mx-auto space-y-2 px-4 pt-5" aria-live="polite">
+        {% for message in messages %}
+          <div class="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm dark:border-white/10 dark:bg-slate-900/60 dark:text-slate-100">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <main class="container mx-auto px-4 py-8">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="mt-8 border-t border-slate-200 bg-white/80 dark:border-white/10 dark:bg-slate-950/50">
+      <div class="container mx-auto grid gap-6 px-4 py-8 text-sm text-slate-600 dark:text-slate-300 sm:grid-cols-2 sm:items-start">
+        <div>
+          <p class="font-semibold text-slate-900 dark:text-white">Notebook Center</p>
+          <p class="mt-1">Catálogo de equipos y accesorios tecnológicos.</p>
+        </div>
+        <div id="garantias" class="sm:text-right">
+          <p class="font-semibold text-slate-900 dark:text-white">Garantías</p>
+          <p class="mt-1">Para consultar una garantía, conserva tu factura y el número de serie del equipo.</p>
+        </div>
+        {% block footer_content %}{% endblock %}
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

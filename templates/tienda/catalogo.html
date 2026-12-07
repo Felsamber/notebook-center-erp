@@ -1,63 +1,79 @@
 {% extends "tienda/base.html" %}
-{% block title %}Catálogo · Notebook Center{% endblock %}
+{% block title %}Catálogo gamer y tecnología · Notebook Center{% endblock %}
 
 {% block contenido %}
-<section class="portada">
-  <h1>Catálogo de equipos</h1>
-  <p>Productos publicados y disponibles. El stock se reserva al confirmar el pedido.</p>
-
-  <form class="buscador" method="get" action="{% url 'tienda:catalogo' %}">
-    <input type="search" name="q" value="{{ busqueda }}" placeholder="Buscar por nombre…" aria-label="Buscar productos">
-    {% if categoria_id %}<input type="hidden" name="categoria" value="{{ categoria_id }}">{% endif %}
-    <button type="submit">Buscar</button>
-  </form>
-
-  <div class="categorias">
-    <a class="chip {% if not categoria_id %}chip--activo{% endif %}" href="{% url 'tienda:catalogo' %}{% if busqueda %}?q={{ busqueda|urlencode }}{% endif %}">Todas</a>
-    {% for categoria in categorias %}
-      <a class="chip {% if categoria_id == categoria.id %}chip--activo{% endif %}"
-         href="{% url 'tienda:catalogo' %}?categoria={{ categoria.id }}{% if busqueda %}&q={{ busqueda|urlencode }}{% endif %}">
-        {{ categoria.nombre }}
-      </a>
-    {% endfor %}
-  </div>
+<section class="portada mb-7">
+  <p class="mb-2 text-sm font-semibold uppercase tracking-[0.16em] text-purple-700 dark:text-purple-300">
+    Tecnología para trabajar y jugar
+  </p>
+  <h1 class="text-3xl font-bold tracking-tight text-slate-950 dark:text-white sm:text-4xl">
+    Catálogo de equipos
+  </h1>
+  <p class="mt-2 max-w-2xl text-slate-600 dark:text-slate-300">
+    Encuentra equipos, componentes y accesorios. La disponibilidad se confirma
+    al crear el pedido.
+  </p>
 </section>
 
-{% if productos %}
-  <section class="grilla">
-    {% for producto in productos %}
-      <article class="tarjeta">
-        <div class="tarjeta__cabecera">
-          <span class="etiqueta">{{ producto.categoria.nombre }}</span>
-          {% if producto.disponibles > 0 %}
-            <span class="stock stock--ok">{{ producto.disponibles }} disponible(s)</span>
-          {% else %}
-            <span class="stock stock--agotado">Agotado</span>
+<section id="catalogo-resultados" aria-live="polite" aria-label="Resultados del catálogo">
+  {% if productos %}
+    <p class="mb-4 text-sm text-slate-500 dark:text-slate-400">
+      Productos que coinciden con la búsqueda y el filtro seleccionado.
+    </p>
+    <div class="grilla">
+      {% for producto in productos %}
+        <article class="tarjeta group transition duration-200 hover:-translate-y-0.5 hover:shadow-lg dark:border-white/10 dark:bg-slate-900/60 dark:backdrop-blur-sm">
+          <div class="tarjeta__cabecera">
+            <span class="etiqueta">{{ producto.categoria.nombre }}</span>
+            {% if producto.disponibles > 0 %}
+              <span class="stock stock--ok">{{ producto.disponibles }} disponible(s)</span>
+            {% else %}
+              <span class="stock stock--agotado">Agotado</span>
+            {% endif %}
+          </div>
+          <h2 class="tarjeta__titulo text-slate-900 dark:text-white">
+            <a class="focus:outline-none focus-visible:rounded focus-visible:ring-2 focus-visible:ring-purple-500"
+               href="{% url 'tienda:detalle' producto.id %}">
+              {{ producto.nombre }}
+            </a>
+          </h2>
+          {% if producto.marca %}
+            <p class="tarjeta__marca">{{ producto.marca.nombre }}</p>
           {% endif %}
-        </div>
-        <h2 class="tarjeta__titulo">
-          <a href="{% url 'tienda:detalle' producto.id %}">{{ producto.nombre }}</a>
-        </h2>
-        {% if producto.marca %}
-          <p class="tarjeta__marca">{{ producto.marca.nombre }}</p>
-        {% endif %}
-        <p class="tarjeta__descripcion">{{ producto.descripcion|default:"Equipo disponible en tienda."|truncatechars:110 }}</p>
-        <p class="precio">Bs {{ producto.precio_venta }}</p>
+          <p class="tarjeta__descripcion">
+            {{ producto.descripcion|default:"Equipo disponible en tienda."|truncatechars:130 }}
+          </p>
+          <p class="precio text-slate-950 dark:text-white">Bs {{ producto.precio_venta }}</p>
 
-        {% if producto.disponibles > 0 %}
-          <form class="agregar" method="post" action="{% url 'tienda:agregar' producto.id %}">
-            {% csrf_token %}
-            <label class="sr-only" for="cantidad-{{ producto.id }}">Cantidad</label>
-            <input id="cantidad-{{ producto.id }}" type="number" name="cantidad" value="1" min="1" max="{{ producto.disponibles }}">
-            <button type="submit">Agregar al carrito</button>
-          </form>
-        {% else %}
-          <button class="boton boton--deshabilitado" disabled>Sin stock</button>
-        {% endif %}
-      </article>
-    {% endfor %}
-  </section>
-{% else %}
-  <p class="vacio">No hay productos publicados que coincidan con la búsqueda.</p>
-{% endif %}
+          {% if producto.disponibles > 0 %}
+            <form class="agregar" method="post" action="{% url 'tienda:agregar' producto.id %}">
+              {% csrf_token %}
+              <label class="sr-only" for="cantidad-{{ producto.id }}">Cantidad</label>
+              <input id="cantidad-{{ producto.id }}" type="number" name="cantidad"
+                     value="1" min="1" max="{{ producto.disponibles }}"
+                     aria-label="Cantidad de {{ producto.nombre }}">
+              <button type="submit"
+                      class="rounded-full bg-purple-600 px-4 py-2 text-sm font-medium text-white shadow-md shadow-purple-500/20 transition-all hover:bg-purple-700">
+                Agregar al carrito
+              </button>
+            </form>
+          {% else %}
+            <button class="boton boton--deshabilitado" disabled aria-disabled="true">Sin stock</button>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="vacio rounded-2xl border border-slate-200 bg-white p-8 text-center dark:border-white/10 dark:bg-slate-900/60">
+      <h2 class="text-lg font-semibold text-slate-900 dark:text-white">No encontramos productos</h2>
+      <p class="mt-2 text-slate-600 dark:text-slate-300">
+        Prueba con otro término o selecciona una categoría diferente.
+      </p>
+      <a href="{% url 'tienda:catalogo' %}"
+         class="mt-4 inline-flex rounded-full bg-purple-600 px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-purple-700">
+        Ver todo el catálogo
+      </a>
+    </div>
+  {% endif %}
+</section>
 {% endblock %}

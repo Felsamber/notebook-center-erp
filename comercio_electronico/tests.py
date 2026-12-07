@@ -83,6 +83,17 @@ class CatalogoPublicoTests(TiendaBaseTestCase):
 
         self.assertEqual(list(respuesta.context["productos"]), [self.publicado])
 
+    def test_layout_carga_tema_dual_y_busqueda_htmx_accesible(self) -> None:
+        respuesta = self.client.get(reverse("tienda:catalogo"))
+
+        self.assertContains(respuesta, "cdn.tailwindcss.com")
+        self.assertContains(respuesta, "htmx.org@2.0.4")
+        self.assertContains(respuesta, "alpinejs@3.14.9")
+        self.assertContains(respuesta, "localStorage.getItem('theme')")
+        self.assertContains(respuesta, "dark:bg-gradient-to-br")
+        self.assertContains(respuesta, 'hx-target="#catalogo-resultados"')
+        self.assertContains(respuesta, 'aria-label="Buscar productos"')
+
     def test_filtro_por_categoria(self) -> None:
         respuesta = self.client.get(
             reverse("tienda:catalogo"), {"categoria": self.categoria.pk}

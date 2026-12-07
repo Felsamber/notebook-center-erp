@@ -1,51 +1,19 @@
-{% load static %}<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Notebook Center · Tienda{% endblock %}</title>
+{% extends "base_tienda.html" %}
+{% load static %}
+
+{% block extra_head %}
   <link rel="stylesheet" href="{% static 'tienda/estilos.css' %}">
-</head>
-<body>
-  <header class="cabecera">
-    <div class="contenedor cabecera__fila">
-      <a class="marca" href="{% url 'tienda:catalogo' %}">
-        <span class="marca__logo">NC</span>
-        <span>Notebook Center</span>
-      </a>
-      <nav class="navegacion">
-        <a href="{% url 'tienda:catalogo' %}">Catálogo</a>
-        <a class="carrito-enlace" href="{% url 'tienda:carrito' %}">
-          Carrito
-          {% if carrito_cantidad %}<span class="contador">{{ carrito_cantidad }}</span>{% endif %}
-        </a>
-        {% if user.is_authenticated %}
-          <span class="usuario">Hola, {{ user.get_short_name|default:user.username }}</span>
-          <a href="{% url 'admin:logout' %}">Salir</a>
-        {% else %}
-          <a href="{% url 'admin:login' %}?next={{ request.path|urlencode }}">Ingresar</a>
-        {% endif %}
-      </nav>
-    </div>
-  </header>
+{% endblock %}
 
-  <main class="contenedor">
-    {% if messages %}
-      <ul class="mensajes">
-        {% for message in messages %}
-          <li class="mensaje mensaje--{{ message.tags|default:'info' }}">{{ message }}</li>
-        {% endfor %}
-      </ul>
-    {% endif %}
-
+{% block content %}
+  <div class="mx-auto w-full max-w-6xl">
     {% block contenido %}{% endblock %}
-  </main>
+  </div>
+{% endblock %}
 
-  <footer class="pie">
-    <div class="contenedor">
-      <p>Notebook Center · Venta de equipos y servicio técnico · La Paz, Bolivia</p>
-      <p class="pie__nota">Los pedidos web retienen stock temporalmente hasta la verificación del pago.</p>
-    </div>
-  </footer>
-</body>
-</html>
+{% block footer_content %}
+  <p class="sm:col-span-2">
+    Los pedidos web retienen stock temporalmente hasta que el área de ventas
+    verifique el pago.
+  </p>
+{% endblock %}

@@ -161,6 +161,7 @@ ERP_code/
 │   ├── urls.py             # Rutas de /tienda/
 │   ├── admin.py            # Pedidos web en solo lectura
 │   └── tests.py            # Filtrado, carrito, atomicidad y stock agotado
+├── templates/base_tienda.html # Layout de la tienda, tema dual y navegación
 ├── reporteria/             # Tablero de gestión Sprint 6
 │   ├── services.py         # Agregaciones financieras, inventario y taller
 │   ├── views.py            # Acceso restringido a Propietario/Administración
@@ -576,6 +577,17 @@ pedido = confirmar_compra(
 | `GET /tienda/checkout/` | Resumen previo a confirmar y dirección de envío. |
 | `POST /tienda/checkout/confirmar/` | Crea el pedido y sus reservas atómicamente. |
 | `GET /tienda/pedido/confirmado/` | Pedido, reservas creadas y su TTL. |
+
+### Frontend público (Sprint A)
+
+`templates/base_tienda.html` define el layout responsive de la tienda, el tema
+claro/oscuro persistido en el navegador y navegación accesible. Tailwind, HTMX y
+Alpine se cargan desde sus CDN para el prototipo. La búsqueda y el filtro de
+categorías actualizan `#catalogo-resultados` con HTMX; sin JavaScript, el
+formulario conserva el envío GET normal.
+
+Para producción, reemplazar el CDN de Tailwind por una compilación estática
+versionada y definir las políticas CSP/CDN del despliegue.
 
 ## Reportería de gestión y administración de usuarios (Sprint 6)
 
